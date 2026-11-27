@@ -82,9 +82,9 @@ def staged_deployment(response):
     return candidate.rstrip("/")
 
 
-def publish(previous, check_only):
+def publish(check_only):
     checker = [sys.executable, str(ROOT / "tools" / "check_article_urls.py")]
-    options = ["--original-origin", ORIGINAL, "--published-origin", previous]
+    options = ["--original-origin", ORIGINAL, "--published-origin", PUBLISHED]
     with TemporaryDirectory(prefix="erct-vercel-") as directory:
         stage = Path(directory)
         manifest = stage / "article-urls.json"
@@ -120,10 +120,6 @@ def publish(previous, check_only):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-only", action="store_true", help="Build and check locally without deploying.")
-    parser.add_argument(
-        "--previous-release", default=PUBLISHED, metavar="ORIGIN",
-        help="Previous public release origin, for a first migration to this project.",
-    )
     args = parser.parse_args()
 
     lock_path = Path(gettempdir()) / f"erct-vercel-{os.getuid()}.lock"
@@ -133,7 +129,7 @@ def main():
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise ValueError("An ERCT release is already running on this computer") from None
-            publish(args.previous_release, args.check_only)
+            publish(args.check_only)
     except subprocess.CalledProcessError as error:
         parser.exit(1, f"ERCT release stopped at {Path(error.cmd[0]).name} (exit {error.returncode}).\n")
     except (ValueError, OSError) as error:
