@@ -16,25 +16,82 @@
   font-weight: 600;
 }
 .link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  min-block-size: 3.25rem;
+  max-inline-size: 100%;
+  padding: 0.6875rem 2rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font-family: var(--text-font-family);
+  font-size: 1.125rem;
   font-weight: 500;
-  line-height: 1.25; /* 125% */
-  padding-block: 1.0625rem; /* 17/16 */
-  padding-inline: 1.9375rem; /* 31/16 */
-  border-radius: 1rem; /* 16/16 */
+  line-height: 1.75rem;
   text-align: center;
 }
+
 .link--black {
-  color: var(--header-bg);
+  border-color: var(--primary-title);
   background: var(--primary-title);
-  border: 0.0625rem solid var(--primary-title);
+  color: var(--header-bg);
+  font-weight: 700;
 }
+
 .link--white {
-  color: var(--primary-title);
-  border: 0.0625rem solid var(--link-border);
+  border-color: var(--primary-title);
   background: var(--header-bg);
+  color: var(--primary-title);
 }
+
+.link__icon {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.link--black .link__icon img {
+  filter: var(--img-filter);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--burger-color);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link--black:hover {
+    background: var(--primary-text);
+  }
+
+  .link--white:hover {
+    background: var(--primary-bg);
+  }
+}
+
 @media (max-width: 66.9988em) {
   .link {
-    min-inline-size: 15.9375rem; /* 255/16 */
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (max-width: 47.9988em) {
+  .link {
+    padding-inline: 1rem;
+  }
+}
+
+.link--small {
+  min-block-size: 2.5rem;
+  padding: 0.4375rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+@media (forced-colors: active) {
+  .link {
+    border-color: ButtonText;
   }
 }

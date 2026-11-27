@@ -2,16 +2,19 @@
 	<div class="header__container">
 		<div class="header__logo header__logo--contain">
 			<a aria-label="Go to Home Page" href="{{ '/' | relative_url }}">
-				<img src="{{ '/assets/img/logo.svg' | relative_url }}" alt="company logo">
+				<img src="{{ '/assets/img/logo.svg' | relative_url }}" alt="ERCT">
 			</a>
 		</div>
-		<nav class="header__menu menu">
+		<button type="button" aria-label="Menu" aria-controls="site-navigation" aria-expanded="false" class="header__icon icon-menu">
+			<img src="{{ '/assets/img/icons/catalog-menu.svg' | relative_url }}" alt="" width="24" height="24">
+		</button>
+		<nav id="site-navigation" class="header__menu menu" aria-label="Main navigation">
 			<ul>
-				<li><a class="menu__active" href="{{ '/' | relative_url }}">Papers</a></li>
-				<li><a href="{{ '/standard.html' | relative_url }}">ERCT Standard</a></li>
-				<li><a href="{{ '/about.html' | relative_url }}">About</a></li>
+				<li><a class="link link--small" href="{{ '/' | relative_url }}"{% if page.url == '/' or page.url == '/index.html' %} aria-current="page"{% elsif page.collection == 'papers' %} aria-current="location"{% endif %}>Papers</a></li>
+				<li><a class="link link--small" href="{{ '/standard.html' | relative_url }}"{% if page.url == '/standard.html' %} aria-current="page"{% endif %}>ERCT Standard</a></li>
+				<li><a class="link link--small" href="{{ '/about.html' | relative_url }}"{% if page.url == '/about.html' %} aria-current="page"{% endif %}>About</a></li>
+				<li><a class="link link--small" href="{{ '/contact/' | relative_url }}"{% if page.url == '/contact/' %} aria-current="page"{% endif %}>Contact</a></li>
 			</ul>
 		</nav>
-		<button type="button" aria-label="open/closed menu" class="header__icon icon-menu"><span></span></button>
 	</div>
 </header>

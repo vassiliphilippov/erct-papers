@@ -1,0 +1,105 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ $# -ne 2 ]]; then
+  echo "Usage: bin/build-vercel EXISTING_STAGING_DIRECTORY SITE_ORIGIN" >&2
+  exit 2
+fi
+
+cd -P -- "$(dirname "$0")/.."
+export PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH"
+export GEM_PATH="$PWD/vendor/bootstrap:/opt/homebrew/lib/ruby/gems/3.3.0"
+export BUNDLE_PATH="$PWD/vendor/bundle"
+export JEKYLL_ENV=production
+
+exec vendor/bootstrap/bin/bundle _2.6.3_ exec ruby - "$@" <<'RUBY'
+require 'fileutils'
+require 'json'
+require 'pathname'
+require 'tmpdir'
+require 'uri'
+
+source = Dir.pwd
+begin
+  stage = File.realpath(ARGV[0])
+rescue Errno::ENOENT, Errno::ENOTDIR
+  abort 'Staging directory must already exist.'
+end
+abort 'Staging path must be a directory.' unless File.directory?(stage)
+if stage == source || stage.start_with?(source + File::SEPARATOR)
+  abort 'Staging directory must be outside the repository.'
+end
+
+begin
+  origin = URI.parse(ARGV[1])
+rescue URI::InvalidURIError
+  abort 'SITE_ORIGIN must be an HTTP(S) origin such as https://example.com.'
+end
+unless origin.is_a?(URI::HTTP) && origin.host && !origin.host.empty? &&
+       origin.userinfo.nil? && ['', '/'].include?(origin.path) && origin.query.nil? && origin.fragment.nil?
+  abort 'SITE_ORIGIN must be an HTTP(S) origin such as https://example.com.'
+end
+
+vercel_dir = File.join(stage, '.vercel')
+output = File.join(vercel_dir, 'output')
+abort '.vercel must not be a symlink.' if File.symlink?(vercel_dir)
+abort 'Output already exists. Use a fresh staging directory.' if File.exist?(output) || File.symlink?(output)
+FileUtils.mkdir_p(vercel_dir)
+
+require 'jekyll'
+Jekyll::PluginManager.require_from_bundler
+
+Dir.mktmpdir('erct-build-', vercel_dir) do |work|
+  rendered = File.join(work, 'rendered')
+  config = Jekyll.configuration(
+    'source' => source,
+    'destination' => rendered,
+    'url' => origin.to_s.delete_suffix('/'),
+    'baseurl' => ''
+  )
+  spec = 'docs/erct_specification.md'
+  config['exclude'] = Array(config['exclude']) | %w[CNAME README.md bin docs tools vendor]
+  site = Jekyll::Site.new(config)
+  site.process
+
+  # Publish a list of public outputs rather than Jekyll's entire destination.
+  pages = %w[index.html about.html standard.html contact/index.html papers/index.html feed.xml]
+  papers = site.collections.fetch('papers').docs.select(&:write?).map do |document|
+    path = Pathname.new(document.destination(rendered)).relative_path_from(Pathname.new(rendered)).to_s
+    abort "Unexpected study output path: #{path}" unless path.start_with?('papers/') && path.end_with?('.html')
+    path
+  end
+  abort 'No study pages were built.' if papers.empty?
+  if papers.uniq.length != papers.length || papers.include?('papers/index.html')
+    abort 'Study pages have conflicting paths.'
+  end
+
+  public_asset_types = %w[.css .js .svg .png .jpg .jpeg .webp .avif .gif .ico .woff .woff2 .ttf .otf]
+  assets = Dir.glob('assets/**/*', base: rendered).select do |path|
+    public_asset_types.include?(File.extname(path)) && File.file?(File.join(rendered, path))
+  end
+  abort 'No public assets were built.' if assets.empty?
+  package = File.join(work, 'output')
+  static = File.join(package, 'static')
+  (pages + papers + assets + [spec]).each do |path|
+    from = File.join(path == spec ? source : rendered, path)
+    abort "Missing or linked public file: #{path}" unless File.file?(from) && !File.symlink?(from)
+    to = File.join(static, path)
+    FileUtils.mkdir_p(File.dirname(to))
+    FileUtils.cp(from, to)
+  end
+
+  vercel_config = {
+    version: 3,
+    routes: [
+      { src: '^/$', dest: '/index.html' },
+      { src: '^/(contact|papers)/?$', dest: '/$1/index.html' },
+      { handle: 'filesystem' }
+    ]
+  }
+  File.write(File.join(package, 'config.json'), JSON.pretty_generate(vercel_config) + "\n")
+  File.rename(package, output)
+end
+
+puts output
+RUBY

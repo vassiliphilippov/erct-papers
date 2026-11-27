@@ -1,0 +1,39 @@
+{%- assign study = include.study -%}
+{%- assign matched_flat_tags = '' | split: '' -%}
+{%- if study.facets -%}
+  {%- for group in site.data.catalog_facets -%}
+    {%- assign group_values = study.facets[group.key] -%}
+    {%- for tag in group_values -%}
+      {%- if group.tags contains tag -%}
+        {%- assign matched_flat_tags = matched_flat_tags | push: tag -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- assign flat_tags = study.tags | uniq -%}
+{%- for tag in flat_tags -%}
+  {%- unless matched_flat_tags contains tag -%}
+    {%- assign tag_class = site.data.tags.tags[tag] | default: 'tag-default' %}
+    {%- if include.catalog %}
+      <li><button type="button" class="{{ tag_class }}" data-tag="{{ tag | escape }}" aria-pressed="false">{{ tag | escape }}</button></li>
+    {%- else %}
+      <li class="{{ tag_class }}"><a href="{{ '/' | relative_url }}?tags={{ tag | url_encode }}">{{ tag | escape }}</a></li>
+    {%- endif -%}
+  {%- endunless -%}
+{%- endfor -%}
+
+{%- if study.facets -%}
+  {%- for group in site.data.catalog_facets -%}
+    {%- assign group_values = study.facets[group.key] | uniq -%}
+    {%- for tag in group_values -%}
+      {%- assign tag_class = site.data.tags.tags[tag] | default: 'tag-default' %}
+      {%- if include.catalog %}
+        <li><button type="button" class="{{ tag_class }}" data-tag="{{ tag | escape }}" data-facet="{{ group.key }}" aria-pressed="false">{{ tag | escape }}</button></li>
+      {%- else -%}
+        {%- assign filter_value = group.key | append: ':' | append: tag %}
+        <li class="{{ tag_class }}"><a href="{{ '/' | relative_url }}?facet={{ filter_value | url_encode }}">{{ tag | escape }}</a></li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endif %}

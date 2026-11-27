@@ -1,0 +1,51 @@
+{% assign facet_key = include.key %}
+{% assign legacy_values = '' | split: '' %}
+{% for tag in include.allowed_tags %}
+  {% if include.used_tags contains tag %}
+    {% assign legacy_values = legacy_values | push: tag %}
+  {% endif %}
+{% endfor %}
+{% assign values = legacy_values %}
+{% unless facet_key == 'other' %}
+  {% for paper in site.papers %}
+    {% assign paper_values = paper.facets[facet_key] %}
+    {% if paper_values %}
+      {% assign values = values | concat: paper_values %}
+    {% endif %}
+  {% endfor %}
+{% endunless %}
+{% assign values = values | uniq | sort_natural %}
+{% assign option_count = values.size %}
+{% capture options %}
+  {% for tag in values %}
+    {% assign label = tag %}
+    {% if include.allowed_tags contains tag and facet_key != 'other' %}
+      {% case tag %}
+        {% when 'K12' %}{% assign label = 'K–12' %}
+        {% when 'Latam' %}{% assign label = 'Latin America' %}
+        {% when 'pre-K', 'L2 languages', 'EdTech app', 'EdTech platform', 'EdTech website', 'Africa', 'Asia', 'Australia', 'Canada', 'China', 'EU', 'UK', 'US' %}{% assign label = tag %}
+        {% else %}{% assign label = tag | capitalize %}
+      {% endcase %}
+    {% endif %}
+    {% assign option_id = 'facet-' | append: facet_key | append: '-' | append: forloop.index %}
+    <label class="catalog-option" data-option{% if forloop.index > 7 %} data-extra-option hidden{% endif %}>
+      <input type="checkbox" data-facet="{{ facet_key }}" value="{{ tag | escape }}" data-label="{{ label | escape }}" aria-labelledby="{{ option_id }}-label" aria-describedby="{{ option_id }}-count"{% if legacy_values contains tag %} data-legacy-tag{% endif %}>
+      <span class="catalog-option__details">
+        <span id="{{ option_id }}-label">{{ label | escape }}</span>
+        <span class="catalog-option__count" id="{{ option_id }}-count"><span class="catalog-sr-only">Matching studies: </span><span class="catalog-option__parenthesis" aria-hidden="true">(</span><span data-facet-count></span><span class="catalog-option__parenthesis" aria-hidden="true">)</span></span>
+      </span>
+    </label>
+  {% endfor %}
+{% endcapture %}
+{% if option_count > 0 %}
+  <section class="catalog-facet" data-facet-group="{{ facet_key }}" aria-labelledby="facet-{{ facet_key }}-title">
+    <h3 class="catalog-facet__title" id="facet-{{ facet_key }}-title">{{ include.title | escape }}</h3>
+    <div id="facet-{{ facet_key }}-options">{{ options }}</div>
+    {% if option_count > 7 %}
+      <button class="catalog-facet__more" type="button" data-more-options aria-controls="facet-{{ facet_key }}-options" aria-expanded="false">
+        <span>View all {{ option_count }}</span>
+        <img src="{{ '/assets/img/icons/chevron-down.svg' | relative_url }}" alt="" width="16" height="16">
+      </button>
+    {% endif %}
+  </section>
+{% endif %}

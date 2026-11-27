@@ -147,6 +147,10 @@ Your output should be a markdown file for GitHub pages with valid YAML inside.
 Ensure each line does not exceed 80 symbols, use line breaks to make the text more readable.
 
 ## 3.3 YAML Schema
+Preserve supported facet values in their groups. Add new values when
+supported by the study. Use the reported study location and omit it
+when unknown. Ungrouped tags remain valid.
+
 Your YAML should follow the following schema:
 ```
 # Yamale schema for paper front matter (schema.yaml)
@@ -164,16 +168,19 @@ pdf_link: str(required=False)
 doi: str(required=False)
 journal: str(required=False)
 date_erct_check: date(required=False)
-tags: list(enum('mathematics', 'reading', 'L2 languages', 'pay-to-learn', 'homework', 'science', 
-              'social studies', 'language arts', 'arts', 'pre-K', 'kindergarten', 'K12', 
-              'higher education', 'adult education', 'US', 'UK', 'Africa', 'China', 'Asia', 
-              'EU', 'Canada', 'Latam', 'Australia', 'gamification', 'flipped classroom', 
-              'parent involvement', 'project-based learning', 'blended learning', 
-              'EdTech website', 'EdTech app', 'EdTech platform', 'online homework', 
-              'digital assessment', 'mobile learning', 'formative assessment'), required=False)
+tags: list(regex(r'^\s*\S'), required=False, none=False)
+facets: include('facets', required=False, none=False)
 
 # Criteria substructure
 criteria: include('criteria')
+
+# Groups accept any non-empty value reported by the study.
+---
+facets:
+  subject: list(regex(r'^\s*\S'), required=False, none=False)
+  education: list(regex(r'^\s*\S'), required=False, none=False)
+  approach: list(regex(r'^\s*\S'), required=False, none=False)
+  location: list(regex(r'^\s*\S'), required=False, none=False)
 
 # Definition of criteria structure
 ---

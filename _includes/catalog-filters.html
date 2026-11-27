@@ -1,0 +1,119 @@
+{% assign used_tags = '' | split: '' %}
+{% for paper in site.papers %}
+  {% if paper.tags %}
+    {% assign used_tags = used_tags | concat: paper.tags %}
+  {% endif %}
+{% endfor %}
+{% assign used_tags = used_tags | uniq %}
+{% assign legacy_tags = '' | split: '' %}
+{% for facet in site.data.catalog_facets %}
+  {% assign legacy_tags = legacy_tags | concat: facet.tags %}
+{% endfor %}
+{% assign other_tags = '' | split: '' %}
+{% for tag in used_tags %}
+  {% unless legacy_tags contains tag %}
+    {% assign other_tags = other_tags | push: tag %}
+  {% endunless %}
+{% endfor %}
+{% assign level_keys = 'c,e,t,d|s,i,y,b|r,a,g,p' | split: '|' %}
+{% assign year_groups = site.papers | group_by_exp: 'paper', "paper.publication_date | append: '' | strip | slice: 0, 4" | where_exp: 'year', "year.name != ''" | sort: 'name' %}
+<aside class="catalog-filter-panel" id="study-filters" data-filter-panel aria-label="Filter studies">
+  <div class="catalog-panel__header">
+    <h3 class="catalog-panel__title">Filter by</h3>
+    <button type="button" class="catalog-panel__reset" data-clear-filters>Reset</button>
+  </div>
+  <div class="catalog-panel__selection" data-selected hidden>
+    <div class="catalog-selected__chips" role="group" aria-label="Applied filters" data-selected-chips></div>
+  </div>
+  <label class="catalog-find">
+    <input type="search" data-find-filter aria-label="Find a filter" placeholder="Find a filter" autocomplete="off">
+    <img src="{{ '/assets/img/icons/search.svg' | relative_url }}" alt="" width="20" height="20">
+  </label>
+  <div class="catalog-panel__groups">
+    {% for facet in site.data.catalog_facets limit: 2 %}
+      {% include catalog-facet.html key=facet.key title=facet.title allowed_tags=facet.tags used_tags=used_tags %}
+    {% endfor %}
+    <section class="catalog-facet" data-facet-group="criteria" aria-labelledby="facet-criteria-title">
+      <h3 class="catalog-facet__title" id="facet-criteria-title">ERCT criteria</h3>
+      {% for group in level_keys %}
+        {% assign level = forloop.index %}
+        {% assign letters = group | split: ',' %}
+        <div class="catalog-level" data-option>
+          <label class="catalog-option">
+            <input type="checkbox" data-level="{{ level }}" aria-describedby="criterion-count-{{ level }}">
+            <span>Level {{ level }}</span>
+          </label>
+          <button class="catalog-level__toggle" type="button" data-level-toggle="{{ level }}" aria-label="Level {{ level }} criteria" aria-controls="criterion-options-{{ level }}" aria-expanded="false">
+            <img src="{{ '/assets/img/icons/chevron-down.svg' | relative_url }}" alt="" width="16" height="16">
+          </button>
+          <span class="catalog-level__count" id="criterion-count-{{ level }}" data-level-count="{{ level }}">0/4</span>
+        </div>
+        <div class="catalog-criteria" id="criterion-options-{{ level }}" data-level-options="{{ level }}" hidden>
+          {% for letter in letters %}
+            {% assign title = site.data.criteria.titles[letter] %}
+            {% assign option_id = 'criterion-' | append: letter %}
+            <label class="catalog-option" data-option>
+              <input type="checkbox" data-criterion value="{{ letter }}" data-label="{{ title | escape }}" aria-labelledby="{{ option_id }}-label" aria-describedby="{{ option_id }}-count">
+              <span class="catalog-option__details">
+                <span id="{{ option_id }}-label">{{ title | escape }}</span>
+                <span class="catalog-option__count" id="{{ option_id }}-count"><span class="catalog-sr-only">Matching studies: </span><span class="catalog-option__parenthesis" aria-hidden="true">(</span><span data-criterion-count="{{ letter }}"></span><span class="catalog-option__parenthesis" aria-hidden="true">)</span></span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </section>
+    {% for facet in site.data.catalog_facets offset: 2 %}
+      {% include catalog-facet.html key=facet.key title=facet.title allowed_tags=facet.tags used_tags=used_tags %}
+    {% endfor %}
+    {% if other_tags.size > 0 %}
+      {% include catalog-facet.html key="other" title="Other tags" allowed_tags=other_tags used_tags=used_tags %}
+    {% endif %}
+    {% if year_groups.size > 0 %}
+      {% assign year_first = year_groups.first.name | plus: 0 %}
+      {% assign year_last = year_groups.last.name | plus: 0 %}
+      {% assign year_span = year_last | minus: year_first | plus: 1 %}
+      {% assign years_per_bar = year_span | plus: 15 | divided_by: 16 %}
+      {% assign bar_count = year_span | plus: years_per_bar | minus: 1 | divided_by: years_per_bar %}
+      {% assign bar_counts = '' | split: '' %}
+      {% assign bar_peak = 1 %}
+      {% for bar in (1..bar_count) %}
+        {% assign bar_start = forloop.index0 | times: years_per_bar | plus: year_first %}
+        {% assign bar_end = bar_start | plus: years_per_bar | minus: 1 | at_most: year_last %}
+        {% assign count = 0 %}
+        {% for group in year_groups %}
+          {% assign year = group.name | plus: 0 %}
+          {% if year >= bar_start and year <= bar_end %}
+            {% assign count = count | plus: group.size %}
+          {% endif %}
+        {% endfor %}
+        {% assign bar_counts = bar_counts | push: count %}
+        {% assign bar_peak = bar_peak | at_least: count %}
+      {% endfor %}
+      <section class="catalog-facet catalog-years" data-facet-group="publication-year" aria-labelledby="facet-publication-title">
+        <h3 class="catalog-facet__title" id="facet-publication-title">Publication year</h3>
+        <div class="catalog-years__histogram" data-year-bars role="img" aria-label="Distribution of studies by publication year, {{ year_first }} to {{ year_last }}">
+          {% for count in bar_counts %}
+            {% assign bar_start = forloop.index0 | times: years_per_bar | plus: year_first %}
+            {% assign bar_end = bar_start | plus: years_per_bar | minus: 1 | at_most: year_last %}
+            {% assign bar_years = bar_end | minus: bar_start | plus: 1 %}
+            {% assign height = count | times: 100.0 | divided_by: bar_peak %}
+            <span class="catalog-years__bar" style="--bar-height: {{ height }}%; --bar-years: {{ bar_years }}" title="{{ bar_start }}{% if bar_end != bar_start %}–{{ bar_end }}{% endif %}: {{ count }} {% if count == 1 %}study{% else %}studies{% endif %}"></span>
+          {% endfor %}
+        </div>
+        {% if year_first < year_last %}
+          <div class="catalog-years__range">
+            <input type="range" min="{{ year_first }}" max="{{ year_last }}" value="{{ year_first }}" data-year-range-from aria-label="Earliest publication year">
+            <input type="range" min="{{ year_first }}" max="{{ year_last }}" value="{{ year_last }}" data-year-range-to aria-label="Latest publication year">
+          </div>
+        {% endif %}
+        <div class="catalog-years__bounds" aria-hidden="true"><span>{{ year_first }}</span><span>{{ year_last }}</span></div>
+        <div class="catalog-years__inputs">
+          <label>From <input type="number" data-year-from min="{{ year_first }}" max="{{ year_last }}" placeholder="{{ year_first }}" inputmode="numeric"></label>
+          <label>To <input type="number" data-year-to min="{{ year_first }}" max="{{ year_last }}" placeholder="{{ year_last }}" inputmode="numeric"></label>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+  <p data-no-tags hidden>No matching filters.</p>
+</aside>

@@ -1,0 +1,38 @@
+<figure class="hero-rating" data-hero-rating>
+  <div class="hero-rating__graphic">
+    <a class="hero-rating__circle" href="{{ '/standard.html' | relative_url }}" aria-label="How ERCT Level 3 works">
+      <img class="hero-rating__track" src="{{ '/assets/img/hero-rating-track.svg' | relative_url }}" alt="" width="160" height="160">
+      <img class="hero-rating__progress" src="{{ '/assets/img/hero-rating-progress.svg' | relative_url }}" alt="" width="160" height="160">
+      <span class="hero-rating__level" aria-hidden="true">3</span>
+    </a>
+    <ul class="hero-rating__criteria" aria-label="ERCT criteria">
+      {% assign hero_rating_letters = 'c,e,t,d,s,i,y,b,r,a,g,p' | split: ',' %}
+      {% for letter in hero_rating_letters %}
+        {% assign hero_rating_title = site.data.criteria.titles[letter] %}
+        {% capture hero_rating_description %}
+          {% case letter %}
+            {% when 'c' %}Whole classes or schools are randomly assigned to groups, with student-level assignment allowed for one-to-one tutoring.
+            {% when 'e' %}The study measures learning with recognised standardised exams used beyond this particular trial.
+            {% when 't' %}Outcomes are measured at least one full academic term after the intervention starts.
+            {% when 'd' %}The study reports who was in the control group, their starting performance and the instruction they received.
+            {% when 's' %}Whole schools or other educational institutions are randomly assigned to the intervention or control group.
+            {% when 'i' %}The team conducting the study is independent of the people who designed the intervention.
+            {% when 'y' %}Outcomes are measured at least one full academic year after the intervention starts.
+            {% when 'b' %}The groups have comparable teaching time and resources, except where the difference is part of the intervention.
+            {% when 'r' %}An independent team repeats the study in a different setting and publishes the results in a peer-reviewed journal.
+            {% when 'a' %}The study uses standardised exams to measure outcomes in all the main subjects taught in school.
+            {% when 'g' %}The researchers follow participants until they graduate from the stage of education being studied.
+            {% when 'p' %}Before collecting data, researchers register the full study plan, including hypotheses, methods and planned analyses.
+          {% endcase %}
+        {% endcapture %}
+        <li class="hero-rating__item">
+          <button class="hero-rating__criterion" type="button" data-hero-rating-trigger aria-label="{{ hero_rating_title | escape }}" aria-describedby="hero-rating-criterion-{{ letter }}">{{ letter | upcase }}</button>
+          <span class="hero-rating__tooltip" id="hero-rating-criterion-{{ letter }}" role="tooltip">
+            <strong class="hero-rating__tooltip-title" aria-hidden="true">{{ hero_rating_title | escape }}</strong>
+            <span class="hero-rating__tooltip-text">{{ hero_rating_description | strip | escape }}</span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</figure>

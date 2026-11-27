@@ -1,0 +1,14 @@
+# Group definitions and compatibility for existing flat tags.
+# New grouped values come from each study's facets, not from these tag lists.
+- key: subject
+  title: Subject
+  tags: [arts, L2 languages, language arts, mathematics, reading, science, social studies]
+- key: education
+  title: Education stage
+  tags: [adult education, higher education, K12, kindergarten, pre-K]
+- key: approach
+  title: Teaching approach & tools
+  tags: [blended learning, digital assessment, EdTech app, EdTech platform, EdTech website, flipped classroom, formative assessment, gamification, homework, mobile learning, online homework, parent involvement, pay-to-learn, project-based learning]
+- key: location
+  title: Study location
+  tags: [Africa, Asia, Australia, Canada, China, EU, Latam, UK, US]

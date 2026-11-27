@@ -1,36 +1,52 @@
-<section class="main__suggest suggest">
+<section class="main__suggest suggest{% if include.standalone %} suggest--standalone{% endif %}">
     <div class="suggest__container">
         <div class="suggest__content">
+            {% if include.standalone %}
+            <h1 class="suggest__title title">Have Questions or Suggestions?</h1>
+            {% else %}
             <h2 class="suggest__title title">Have Questions <br> or Suggestions?</h2>
             <div class="suggest__subtitle">Get in Touch</div>
+            {% endif %}
             <div class="suggest__text">
+                {% if include.standalone %}
+                <p>Use the contact form to ask about the ERCT Standard, suggest an improvement, or contact us about a study.</p>
+                {% else %}
                 <p>Have a study you'd like to submit for ERCT evaluation? Found something that could be improved?
                     If you're an author and need to update or correct information about your study, let us know.</p>
+                {% endif %}
             </div>
         </div>
         <div class="suggest__study-actions study-actions">
+            {% assign action_heading = 'h3' %}
+            {% if include.standalone %}
+              {% assign action_heading = 'h2' %}
+            {% endif %}
             <ul class="study-actions__items">
                 <li class="study-actions__item">
                     <article class="study-actions__article">
-                        <h3 class="study-actions__title title">Submit a Study for Evaluation</h3>
+                        <{{ action_heading }} class="study-actions__title title">Submit a Study for Evaluation</{{ action_heading }}>
                         <p class="study-actions__text">Share your research with us for review</p>
                     </article>
                 </li>
                 <li class="study-actions__item">
                     <article class="study-actions__article">
-                        <h3 class="study-actions__title title">Suggest Improvements</h3>
+                        <{{ action_heading }} class="study-actions__title title">Suggest Improvements</{{ action_heading }}>
                         <p class="study-actions__text">Provide feedback to help us make things better.</p>
                     </article>
                 </li>
                 <li class="study-actions__item">
                     <article class="study-actions__article">
-                        <h3 class="study-actions__title title">Update Your Study</h3>
+                        <{{ action_heading }} class="study-actions__title title">Update Your Study</{{ action_heading }}>
                         <p class="study-actions__text">If you're the author, let us know about necessary updates or corrections.</p>
                     </article>
                 </li>
             </ul>
             <div class="study-actions__links">
-                <a href="https://forms.gle/y729p6kU8VPjx9ua7" class="study-actions__link link link--black">Contact Us</a>
+                {% if include.link_to_contact %}
+                <a href="{{ '/contact/' | relative_url }}" class="study-actions__link link link--black">Contact Us</a>
+                {% else %}
+                <a href="https://forms.gle/y729p6kU8VPjx9ua7" class="study-actions__link link link--black">{% if include.standalone %}Open contact form{% else %}Contact Us{% endif %}</a>
+                {% endif %}
             </div>
         </div>
     </div>

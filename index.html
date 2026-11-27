@@ -1,6 +1,7 @@
 ---
 layout: default
 title: "ERCT - Educational RCT Standard"
+stylesheet: /assets/css/catalog.css
 ---
 
 <section class="main__hero hero">
@@ -8,320 +9,220 @@ title: "ERCT - Educational RCT Standard"
     <div class="hero__inner">
       <div class="hero__body">
         <h1 class="hero__title title">
-          Making <br> Educational Research <br> Better with ERCT Standards
+          <span>Making Educational Research</span> better with ERCT Standards
         </h1>
-        <div class="hero__text">
-          <p>
-            <strong>The Educational Randomized Controlled Trial</strong> (ERCT)
-            <strong>Standard</strong> is a rigorous framework addressing key
-            challenges in educational studies. With <strong>12 criteria</strong> across
-            <strong>3 progressive levels,</strong> it <strong>resolves issues</strong> like bias,
-            limited scope, and short-term focus – enabling researchers to produce actionable results that
-            improve education systems worldwide.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="main__framework framework">
-  <div class="framework__container">
-    <h2 class="framework__title title">The ERCT Framework</h2>
-    <p class="framework__text">The ERCT Standard has <strong>3 levels</strong>, each containing <strong>4
-        criteria</strong></p>
-    <div class="framework__block-level block-level">
-      <div class="block-level__row">
-        <div class="block-level__level">
-          <h3 class="block-level__title title">Level 1</h3>
-        </div>
-        <ul class="block-level__list-cards list-cards">
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Class-level RCT</h4>
-              <p class="list-cards__text">Tests interventions at the classroom level to prevent
-                cross-group contamination</p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Exam-based Assessment</h4>
-              <p class="list-cards__text">Uses standardized exams for objective and comparable results
-              </p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Term Duration</h4>
-              <p class="list-cards__text">Ensures studies last at least one academic term to measure
-                meaningful impacts</p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Documented Control Group</h4>
-              <p class="list-cards__text">Requires detailed control group data for proper comparisons
-              </p>
-            </article>
-          </li>
-        </ul>
-      </div>
-      <div class="block-level__row">
-        <div class="block-level__level">
-          <h3 class="block-level__title title">Level 2</h3>
-        </div>
-        <ul class="block-level__list-cards list-cards">
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">School-level RCT</h4>
-              <p class="list-cards__text">Expands testing to whole schools for real-world relevance</p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Independent Conduct</h4>
-              <p class="list-cards__text">Removes bias by using third-party evaluators.</p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Year Duration</h4>
-              <p class="list-cards__text">Ensures studies last at least one academic year to measure
-                meaningful impacts</p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Balanced Resources</h4>
-              <p class="list-cards__text">Ensures equal time and resources for both groups to isolate
-                the intervention's impact.</p>
-            </article>
-          </li>
-        </ul>
-      </div>
-      <div class="block-level__row">
-        <div class="block-level__level">
-          <h3 class="block-level__title title">Level 3</h3>
-        </div>
-        <ul class="block-level__list-cards list-cards">
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Reproduced</h4>
-              <p class="list-cards__text">Independently replicated study
-              </p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">All-subject Exams</h4>
-              <p class="list-cards__text">Assesses effects across all core subjects, avoiding imbalances
-              </p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Graduation Tracking</h4>
-              <p class="list-cards__text">Tracks students until graduation to evaluate long-term
-                impacts.</p>
-            </article>
-          </li>
-          <li class="list-cards__item">
-            <article class="list-cards__article">
-              <h4 class="list-cards__title">Pre-registered Protocol:</h4>
-              <p class="list-cards__text">Increases transparency by publishing study plans before data
-                collection</p>
-            </article>
-          </li>
-        </ul>
-      </div>
-    </div>
-    <div class="framework__links"><a class="framework__link link link--black" href="/standard.html">Learn More About ERCT
-        Standard</a></div>
-  </div>
-</section>
-
-<section class="main__studies studies">
-  <div class="studies__container">
-    <h2 class="studies__title title">ERCT Evaluated Studies</h2>
-    <div class="studies__filter filter-banner" role="status" aria-live="polite" hidden>
-      <span class="filter-banner__label">Filters:</span>
-      <span class="filter-banner__tags"></span>
-      <span class="filter-banner__count"></span>
-      <button type="button" class="filter-banner__clear">Show all</button>
-    </div>
-    <ul class="studies__block block-studies">
-      {% assign sorted_papers = site.papers | sort: 'erct_level' | reverse %}
-
-      {% comment %}First group papers by ERCT level{% endcomment %}
-      {% assign papers_by_level = site.papers | group_by: 'erct_level' %}
-      
-      {% comment %}Create empty array for final sorted papers{% endcomment %}
-      {% assign final_sorted_papers = '' | split: '' %}
-      
-      {% comment %}Process groups in reverse order (highest to lowest level){% endcomment %}
-      {% assign sorted_levels = papers_by_level | sort: 'name' | reverse %}
-      
-      {% for level in sorted_levels %}
-        {% comment %}Calculate criteria met for each paper{% endcomment %}
-        {% assign papers_with_count = '' | split: '' %}
-        
-        {% for paper in level.items %}
-          {% assign met_count = 0 %}
-          {% for criterion in paper.criteria %}
-            {% if criterion[1].met %}
-              {% assign met_count = met_count | plus: 1 %}
-            {% endif %}
-          {% endfor %}
-          
-          {% comment %}Create sortable string with count and index{% endcomment %}
-          {% assign paper_index = forloop.index0 %}
-          {% assign paper_with_count = met_count | append: ':' | append: paper_index %}
-          {% assign papers_with_count = papers_with_count | push: paper_with_count %}
-        {% endfor %}
-        
-        {% comment %}Sort papers by criteria met (descending){% endcomment %}
-        {% assign sorted_paper_indices = papers_with_count | sort | reverse %}
-        
-        {% comment %}Add sorted papers to final array{% endcomment %}
-        {% for item in sorted_paper_indices %}
-          {% assign parts = item | split: ':' %}
-          {% assign paper_index = parts[1] | plus: 0 %}
-          {% assign paper = level.items[paper_index] %}
-          {% assign final_sorted_papers = final_sorted_papers | push: paper %}
-        {% endfor %}
-      {% endfor %}
-      
-      {% comment %}Then use final_sorted_papers instead of sorted_papers in your loop{% endcomment %}
-
-
-      {% for paper in final_sorted_papers %}
-      <li class="block-studies__card" data-tags="{{ paper.tags | join: '|' }}">
-        <a href="{{ paper.url | relative_url }}">
-          <article class="block-studies__article">
-            <div class="block-studies__progress progress">
-              <div class="progress__body">
-                <div class="progress__circle progress__circle--contain">
-                  {% assign criteria_count = paper.criteria.size %}
-                  {% assign met_count = 0 %}
-                  {% for criterion in paper.criteria %}
-                    {% if criterion[1].met %}
-                      {% assign met_count = met_count | plus: 1 %}
-                    {% endif %}
-                  {% endfor %}
-                  {% if criteria_count > 0 %}
-                    {% assign percentage = met_count | times: 1000 | divided_by: criteria_count %}
-                  {% else %}
-                    {% assign percentage = 0 %}
-                  {% endif %}
-                  {% assign angle = 314 | times: percentage | divided_by: 1000 %}
-                  {% assign stroke_offset = 314 | minus: angle | plus: 20 %}
-                  <svg viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="45" stroke="var(--header-active)" stroke-width="10" fill="none"></circle>
-                    <circle cx="50" cy="50" r="45" stroke="var(--burger-color)" stroke-width="10"
-                      fill="none" stroke-dasharray="314" stroke-dashoffset="{{ stroke_offset }}"
-                      stroke-linecap="round" transform="rotate(-90 50 50)"></circle>
-                    <text x="50%" y="55%" text-anchor="middle" dy="8px">{{ paper.erct_level }}</text>
-                  </svg>
-                </div>
-                <ul class="progress__lessons lessons">
-                  {% assign criteria_order = "c,e,t,d,s,i,y,b,r,a,g,p" | split: ',' %}
-                  {% for letter in criteria_order %}
-                    {% assign criterion = paper.criteria[letter] %}
-                      <li class="{% if criterion and criterion.met %}lessons__active{% else %}lessons__inactive{% endif %}">
-                        {{ letter | upcase }}
-                        <div class="lessons__info">
-                          <h3 class="lessons__title">
-                            {% case letter %}
-                              {% when 'c' %}Class-level RCT
-                              {% when 'e' %}Exam-based Assessment
-                              {% when 't' %}Term Duration
-                              {% when 'd' %}Documented Control Group
-                              {% when 's' %}School-level RCT
-                              {% when 'a' %}All-subject Exams
-                              {% when 'y' %}Year Duration
-                              {% when 'b' %}Balanced Resources
-                              {% when 'g' %}Graduation Tracking
-                              {% when 'r' %}Reproduced Results
-                              {% when 'i' %}Independent Conduct
-                              {% when 'p' %}Pre-registered Protocol
-                            {% endcase %}
-                          </h3>
-                          <p class="lessons__text">
-                            {{ criterion.explanation }}
-                          </p>
-                        </div>
-                      </li>
-                  {% endfor %}
-                </ul>
-              </div>
-            </div>
-            <div class="block-studies__content">
-              <ul class="block-studies__tags">
-                {% for tag in paper.tags %}
-                {% assign tag_class = site.data.tags.tags[tag] | default: 'tag-default' %}
-                <li class="{{ tag_class }}" data-tag="{{ tag }}">{{ tag }}</li>
-                  {% endfor %}
-              </ul>
-              <h3 class="block-studies__title title">{{ paper.title }}</h3>
-              <div class="block-studies__label">{{ paper.authors }}</div>
-              <p class="block-studies__text">
-                {{ paper.abstract | truncatewords: 40 }}
-              </p>
-              <div class="block-studies__bottom">
-                <div class="block-studies__published">
-                  <span class="block-studies__icon">Published:</span>
-                  <time datetime="{{ paper.publication_date }}">
-                    {{ paper.publication_date | date: "%b %-d, %Y" }}
-                  </time>
-                </div>
-              </div>
-            </div>
-          </article>
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
-    <p class="studies__empty" hidden>No papers match this combination of filters.</p>
-  </div>
-</section>
-<script src="{{ '/assets/js/filter.js' | relative_url }}"></script>
-
-<section class="main__suggest suggest">
-  <div class="suggest__container">
-    <div class="suggest__content">
-      <h2 class="suggest__title title">Have Questions <br> or Suggestions?</h2>
-      <div class="suggest__subtitle">Get in Touch</div>
-      <div class="suggest__text">
-        <p>
-          Have a study you'd like to submit for ERCT evaluation? Found something that could be improved?
-          If you're an author and need to update or correct information about your study, let us know.
+        <p class="hero__text">
+          Explore educational research evaluated against the ERCT Standard — 12&nbsp;criteria across 3 progressive levels.
         </p>
+        <div class="hero__actions">
+          <a class="link link--black" href="{{ '/standard.html' | relative_url }}">Explore ERCT Standard</a>
+          <a class="link link--white" href="{{ '/contact/' | relative_url }}">Submit a Study for Evaluation</a>
+        </div>
       </div>
-    </div>
-    <div class="suggest__study-actions study-actions">
-      <ul class="study-actions__items">
-        <li class="study-actions__item">
-          <article class="study-actions__article">
-            <h3 class="study-actions__title title">Submit a Study for Evaluation</h3>
-            <p class="study-actions__text">Share your research with us for review</p>
-          </article>
-        </li>
-        <li class="study-actions__item">
-          <article class="study-actions__article">
-            <h3 class="study-actions__title title">Suggest Improvements</h3>
-            <p class="study-actions__text">Provide feedback to help us make things better.</p>
-          </article>
-        </li>
-        <li class="study-actions__item">
-          <article class="study-actions__article">
-            <h3 class="study-actions__title title">Update Your Study</h3>
-            <p class="study-actions__text">If you're the author, let us know about necessary updates or corrections.</p>
-          </article>
-        </li>
-      </ul>
-      <div class="study-actions__links">
-        <a href="https://forms.gle/y729p6kU8VPjx9ua7" class="study-actions__link link link--black">Contact Us</a>
+      <div class="hero__visual">
+        {% include hero-rating.html %}
       </div>
     </div>
   </div>
 </section>
+
+<section class="main__studies studies" data-catalog aria-labelledby="studies">
+  <div class="studies__container">
+    <h2 id="studies" class="studies__title title" tabindex="-1">ERCT Evaluated Studies</h2>
+    <form class="catalog-search" data-catalog-search role="search" aria-label="Search studies">
+      <div class="catalog-search__field">
+        <div class="catalog-search__query">
+          <input type="search" name="q" aria-label="Search studies by title, author, topic or DOI" placeholder="Title, author, topic or DOI">
+        </div>
+        <button type="button" class="catalog-search__clear" data-clear-search aria-label="Clear search" hidden>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="submit" class="catalog-search__icon" aria-label="Search studies">
+          <img src="{{ '/assets/img/icons/search.svg' | relative_url }}" width="20" height="20" alt="">
+        </button>
+      </div>
+      <button type="submit" class="catalog-search__submit link link--black">Search</button>
+    </form>
+    <div class="catalog-layout">
+      <div class="catalog-sidebar" data-desktop-filters>
+        {% include catalog-filters.html %}
+      </div>
+      <div class="catalog-results" aria-busy="false">
+        <div class="catalog-toolbar">
+          <p class="catalog-result-count" data-result-count role="status">{{ site.papers.size }} studies</p>
+          <button type="button" class="catalog-open link" data-open-filters aria-haspopup="dialog" aria-controls="catalog-filter-dialog" aria-expanded="false">
+            <img src="{{ '/assets/img/icons/sliders-horizontal.svg' | relative_url }}" width="24" height="24" alt="">
+            Filters <span data-filter-count hidden></span>
+          </button>
+          <div class="catalog-toolbar__selection catalog-toolbar__selection--mobile">
+            <div class="catalog-selected__chips" role="group" aria-label="Applied filters" data-selected-chips></div>
+          </div>
+          <label class="catalog-sort"><span>Sort by</span>
+            <select data-catalog-sort>
+              <option value="published">Published Date</option>
+              <option value="oldest">Oldest First</option>
+              <option value="relevance">Relevance</option>
+            </select>
+          </label>
+          <div class="catalog-toolbar__selection catalog-toolbar__selection--desktop">
+            <div class="catalog-selected__chips" role="group" aria-label="Applied filters" data-selected-chips></div>
+          </div>
+        </div>
+        <div class="catalog-results__stage">
+          <div class="catalog-skeleton" data-catalog-skeleton aria-hidden="true">
+            {% for card in (1..3) %}
+              <div class="catalog-skeleton__card">
+                <div class="catalog-skeleton__rating"></div>
+                <div class="catalog-skeleton__lines">
+                  <div class="catalog-skeleton__tags"><span></span><span></span><span></span></div>
+                  <div class="catalog-skeleton__title"></div>
+                  <div class="catalog-skeleton__byline"></div>
+                  <div class="catalog-skeleton__line"></div>
+                  <div class="catalog-skeleton__line catalog-skeleton__line--short"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <ul class="studies__block block-studies">
+            {% comment %}First group papers by ERCT level{% endcomment %}
+            {% assign papers_by_level = site.papers | group_by: 'erct_level' %}
+
+            {% comment %}Create empty array for final sorted papers{% endcomment %}
+            {% assign final_sorted_papers = '' | split: '' %}
+
+            {% comment %}Process groups in reverse order (highest to lowest level){% endcomment %}
+            {% assign sorted_levels = papers_by_level | sort: 'name' | reverse %}
+
+            {% for level in sorted_levels %}
+              {% comment %}Calculate criteria met for each paper{% endcomment %}
+              {% assign papers_with_count = '' | split: '' %}
+
+              {% for paper in level.items %}
+                {% assign met_count = 0 %}
+                {% for criterion in paper.criteria %}
+                  {% if criterion[1].met %}
+                    {% assign met_count = met_count | plus: 1 %}
+                  {% endif %}
+                {% endfor %}
+
+                {% comment %}Create sortable string with count and index{% endcomment %}
+                {% assign paper_index = forloop.index0 %}
+                {% assign paper_with_count = met_count | append: ':' | append: paper_index %}
+                {% assign papers_with_count = papers_with_count | push: paper_with_count %}
+              {% endfor %}
+
+              {% comment %}Sort papers by criteria met (descending){% endcomment %}
+              {% assign sorted_paper_indices = papers_with_count | sort | reverse %}
+
+              {% comment %}Add sorted papers to final array{% endcomment %}
+              {% for item in sorted_paper_indices %}
+                {% assign parts = item | split: ':' %}
+                {% assign paper_index = parts[1] | plus: 0 %}
+                {% assign paper = level.items[paper_index] %}
+                {% assign final_sorted_papers = final_sorted_papers | push: paper %}
+              {% endfor %}
+            {% endfor %}
+
+            {% assign criteria_order = "c,e,t,d,s,i,y,b,r,a,g,p" | split: ',' %}
+            {% for paper in final_sorted_papers %}
+            {% assign publish_date = paper.publication_date | append: '' | strip | replace: '‑', '-' %}
+            {% capture met_criteria %}{% for letter in criteria_order %}{% if paper.criteria[letter].met == true %}{{ letter }}|{% endif %}{% endfor %}{% endcapture %}
+            <li class="block-studies__card" data-tags="{{ paper.tags | jsonify | escape }}" data-facets="{{ paper.facets | jsonify | escape }}" data-criteria="{{ met_criteria }}" data-date="{{ publish_date | escape }}" data-doi="{{ paper.doi | escape }}">
+                <article class="block-studies__article">
+                  <div class="block-studies__progress progress">
+                    <div class="progress__body" role="group" aria-label="ERCT Level {{ paper.erct_level }}">
+                      <div class="progress__circle progress__circle--contain">
+                        {% assign criteria_count = paper.criteria.size %}
+                        {% assign met_count = 0 %}
+                        {% for criterion in paper.criteria %}
+                          {% if criterion[1].met %}
+                            {% assign met_count = met_count | plus: 1 %}
+                          {% endif %}
+                        {% endfor %}
+                        {% if criteria_count > 0 %}
+                          {% assign percentage = met_count | times: 1000 | divided_by: criteria_count %}
+                        {% else %}
+                          {% assign percentage = 0 %}
+                        {% endif %}
+                        {% assign angle = 314 | times: percentage | divided_by: 1000 %}
+                        {% assign stroke_offset = 314 | minus: angle | plus: 20 %}
+                        <svg viewBox="0 0 100 100" aria-hidden="true">
+                          <circle cx="50" cy="50" r="45" stroke="var(--header-active)" stroke-width="10" fill="none"></circle>
+                          <circle cx="50" cy="50" r="45" stroke="var(--burger-color)" stroke-width="10"
+                            fill="none" stroke-dasharray="314" stroke-dashoffset="{{ stroke_offset }}"
+                            stroke-linecap="round" transform="rotate(-90 50 50)"></circle>
+                          <text x="50%" y="55%" text-anchor="middle" dy="8px">{{ paper.erct_level }}</text>
+                        </svg>
+                      </div>
+                      <ul class="progress__lessons lessons">
+                        {% for letter in criteria_order %}
+                          {% assign criterion = paper.criteria[letter] %}
+                            {% assign criterion_title = site.data.criteria.titles[letter] %}
+                            <li class="{% if criterion.met %}lessons__active{% else %}lessons__inactive{% endif %}">
+                              <span aria-hidden="true">{{ letter | upcase }}</span>
+                              <span class="catalog-sr-only">{{ criterion_title | escape }}: {% if criterion.met %}met{% else %}not met{% endif %}</span>
+                              <div class="lessons__info" aria-hidden="true">
+                                <strong class="lessons__title">{{ criterion_title | escape }}</strong>
+                                <p class="lessons__text">
+                                  {{ criterion.explanation }}
+                                </p>
+                              </div>
+                            </li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="block-studies__content">
+                    <ul class="block-studies__tags">
+                      {% include paper-tags.html study=paper catalog=true %}
+                    </ul>
+                    <h3 class="block-studies__title title"><a draggable="false" href="{{ paper.url | relative_url }}">{{ paper.title | escape }}</a></h3>
+                    <div class="block-studies__label">{{ paper.authors | escape }}</div>
+                    <p class="block-studies__text">
+                      {{ paper.abstract | truncatewords: 40 }}
+                    </p>
+                    {% unless publish_date == '' %}
+                      {% assign publish_parts = publish_date | split: '-' %}
+                      {% assign publish_year = publish_parts.first %}
+                      <div class="block-studies__bottom">
+                        <div class="block-studies__published">
+                          <span class="block-studies__icon">Published:</span>
+                          {% if publish_parts.size == 3 and publish_parts[1] != '00' and publish_parts[2] != '00' %}
+                            <time datetime="{{ publish_date | escape }}">{{ publish_date | date: "%b %-d, %Y" }}</time>
+                          {% else %}
+                            <time datetime="{{ publish_year | escape }}">{{ publish_year | escape }}</time>
+                          {% endif %}
+                        </div>
+                      </div>
+                    {% endunless %}
+                  </div>
+                </article>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="studies__empty" hidden>No studies match your search and filters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog class="catalog-dialog" id="catalog-filter-dialog" data-filter-dialog aria-labelledby="catalog-dialog-title">
+    <div class="catalog-dialog__layout">
+      <header class="catalog-dialog__header">
+        <button type="button" class="catalog-dialog__close" data-close-filters aria-label="Close filters">
+          <img src="{{ '/assets/img/icons/x.svg' | relative_url }}" width="24" height="24" alt="">
+        </button>
+        <h2 id="catalog-dialog-title">Filters</h2>
+        <button type="button" class="catalog-dialog__reset" data-clear-filters>Reset</button>
+      </header>
+      <div class="catalog-dialog__body" data-mobile-filters></div>
+      <footer class="catalog-dialog__footer">
+        <p class="catalog-dialog__count" data-dialog-count aria-live="polite">{{ site.papers.size }} studies</p>
+        <button type="button" class="catalog-dialog__show link link--black" data-show-results>Show results</button>
+      </footer>
+    </div>
+  </dialog>
+</section>
+<script src="{{ '/assets/js/filter.js' | relative_url }}" defer></script>
+
+{% include suggest-section.html link_to_contact=true %}
+<script src="{{ '/assets/js/home.js' | relative_url }}" defer></script>

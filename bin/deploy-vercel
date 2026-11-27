@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Stage and check an ERCT build before promoting it on Vercel."""
+
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory, gettempdir
+from urllib.parse import urlsplit
+
+
+ROOT = Path(__file__).resolve().parent.parent
+SCOPE = "glite"
+PROJECT = "glite-research-erctpapers-website"
+PROJECT_ID = "prj_SJiLFqKGshWbzC3jeiMeiF4NRIKs"
+PUBLISHED = f"https://{PROJECT}.vercel.app"
+ORIGINAL = "https://erctpapers.com"
+
+
+def vercel_command():
+    configured = os.environ.get("VERCEL_CLI")
+    if configured:
+        return [configured]
+    if shutil.which("vercel"):
+        return ["vercel"]
+    return ["npx", "--yes", "vercel"]
+
+
+def vercel_json(cli, arguments, stage):
+    result = subprocess.run(
+        [*cli, *arguments, "--scope", SCOPE, "--no-color"],
+        cwd=stage, stdout=subprocess.PIPE, text=True, check=True,
+    )
+    return json.loads(result.stdout)
+
+
+def checked_project(cli, stage):
+    project = vercel_json(cli, ["api", f"/v9/projects/{PROJECT_ID}", "--raw"], stage)
+    if project.get("id") != PROJECT_ID or project.get("name") != PROJECT:
+        raise ValueError("Vercel returned an unexpected project")
+    if (project.get("autoAssignCustomDomains") is not False
+            or project.get("commandForIgnoringBuildStep") != "exit 0"):
+        raise ValueError("Glite must use manual domain assignment and skip Git-triggered builds")
+    return project
+
+
+def verification_env(project):
+    env = os.environ.copy()
+    if env.get("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        return env
+    credentials = [
+        (details.get("createdAt", 0), secret)
+        for secret, details in (project.get("protectionBypass") or {}).items()
+        if details.get("scope") == "automation-bypass"
+    ]
+    if credentials:
+        env["VERCEL_AUTOMATION_BYPASS_SECRET"] = max(credentials)[1]
+    return env
+
+
+def staged_deployment(response):
+    deployment = response.get("deployment", {})
+    candidate = deployment.get("url", "")
+    parts = urlsplit(candidate)
+    if (
+        deployment.get("readyState") != "READY"
+        or deployment.get("target") != "production"
+        or parts.scheme != "https"
+        or not parts.hostname
+        or not parts.hostname.startswith(f"{PROJECT}-")
+        or not parts.hostname.endswith(f"-{SCOPE}.vercel.app")
+        or parts.netloc != parts.hostname
+        or parts.path not in ("", "/")
+        or parts.query
+        or parts.fragment
+    ):
+        raise ValueError("Vercel did not return a ready, separate deployment of this project")
+    return candidate.rstrip("/")
+
+
+def publish(previous, check_only):
+    checker = [sys.executable, str(ROOT / "tools" / "check_article_urls.py")]
+    options = ["--original-origin", ORIGINAL, "--published-origin", previous]
+    with TemporaryDirectory(prefix="erct-vercel-") as directory:
+        stage = Path(directory)
+        manifest = stage / "article-urls.json"
+        subprocess.run([str(ROOT / "bin" / "build-vercel"), directory, PUBLISHED], check=True)
+        subprocess.run(
+            [*checker, "prepare", "--site", str(stage / ".vercel/output/static"),
+             "--manifest", str(manifest), *options],
+            check=True,
+        )
+        if check_only:
+            print("Build and protected article paths checked.")
+            return
+
+        cli = vercel_command()
+        project = checked_project(cli, stage)
+        deployment = vercel_json(
+            cli, ["deploy", "--prebuilt", "--prod", "--skip-domain", "--yes", "--json",
+                  "--project", PROJECT], stage,
+        )
+        candidate = staged_deployment(deployment)
+        subprocess.run(
+            [*checker, "verify", "--manifest", str(manifest), "--candidate", candidate, *options],
+            cwd=stage, env=verification_env(project), check=True,
+        )
+
+        subprocess.run(
+            [*cli, "promote", candidate, "--scope", SCOPE, "--yes", "--no-color"],
+            cwd=stage, check=True,
+        )
+        print(f"Published {PUBLISHED}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-only", action="store_true", help="Build and check locally without deploying.")
+    parser.add_argument(
+        "--previous-release", default=PUBLISHED, metavar="ORIGIN",
+        help="Previous public release origin, for a first migration to this project.",
+    )
+    args = parser.parse_args()
+
+    lock_path = Path(gettempdir()) / f"erct-vercel-{os.getuid()}.lock"
+    try:
+        with lock_path.open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError("An ERCT release is already running on this computer") from None
+            publish(args.previous_release, args.check_only)
+    except subprocess.CalledProcessError as error:
+        parser.exit(1, f"ERCT release stopped at {Path(error.cmd[0]).name} (exit {error.returncode}).\n")
+    except (ValueError, OSError) as error:
+        parser.exit(1, f"ERCT release stopped: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

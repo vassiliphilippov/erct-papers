@@ -8,7 +8,8 @@ require 'date'
 
 # Schema definition
 REQUIRED_TOP_LEVEL = %w[title authors paper_link erct_level rct]
-OPTIONAL_TOP_LEVEL = %w[abstract publication_date pdf_link doi journal date_erct_check tags]
+OPTIONAL_TOP_LEVEL = %w[abstract publication_date pdf_link doi journal date_erct_check tags facets]
+FACET_GROUPS = %w[subject education approach location].freeze
 REQUIRED_CRITERIA = %w[c e t d s i y b r a g p]
 REQUIRED_CRITERION_FIELDS = %w[met explanation analysis]
 
@@ -55,6 +56,32 @@ def validate_top_level(data, filename)
   errors
 end
 
+def non_empty_string_list?(values)
+  values.is_a?(Array) && values.all? { |value| value.is_a?(String) && value.match?(/[^[:space:]]/) }
+end
+
+def validate_filter_metadata(data)
+  errors = []
+  if data.key?('tags') && !non_empty_string_list?(data['tags'])
+    errors << 'tags must be a list of non-empty strings'
+  end
+  return errors unless data.key?('facets')
+
+  facets = data['facets']
+  unless facets.is_a?(Hash)
+    return errors << 'facets must be a mapping of group names to lists'
+  end
+
+  facets.each do |group, values|
+    if !FACET_GROUPS.include?(group)
+      errors << "Unknown facet group: #{group.inspect}"
+    elsif !non_empty_string_list?(values)
+      errors << "facets.#{group} must be a list of non-empty strings"
+    end
+  end
+  errors
+end
+
 def validate_criteria(data, filename)
   errors = []
   
@@ -97,6 +124,7 @@ def validate_file(file_path)
   
   errors = []
   errors.concat(validate_top_level(data, filename))
+  errors.concat(validate_filter_metadata(data))
   errors.concat(validate_criteria(data, filename))
   
   if errors.empty?

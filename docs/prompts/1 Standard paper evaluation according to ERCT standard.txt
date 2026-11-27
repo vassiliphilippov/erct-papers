@@ -51,69 +51,24 @@ Find and write in the format of my YAML file the following general information a
 Determine whether this paper reports an original RCT in education that measures educational outcomes 
 (it will be needed for the "rct" parameter for the final YAML).
 
-## 2.3 Extract Tags
-Choose which of the possible tags are relevant for this paper and output the results as a YAML section.
-Choose relevant tags only from the provided list, and if multiple apply, include all appropriate tags exactly as listed.
-Order tags: subject areas, education levels, regions, intervention types, technology.
+## 2.3 Extract catalog facets
+Use facets as a YAML mapping. Add a value only when the study supports
+it. Use the study setting to identify location. When the paper reports a
+region without a specific country, keep the region. Omit unknown groups.
+Reuse an existing label when it accurately describes the study. New
+subjects, education stages, teaching approaches, tools, and locations
+are valid. Put a value in the relevant group even if it is new.
 
-List of possible tags:
-Subject areas:
-* mathematics
-* reading
-* science
-* social studies
-* language arts
-* L2 languages
-* arts
-
-Education levels:
-* pre-K
-* kindergarten
-* K12
-* higher education
-* adult education
-
-Regions:
-* US
-* UK
-* Africa
-* China
-* Asia
-* EU
-* Canada
-* Latam
-* Australia
-
-Intervention types:
-* homework
-* online homework
-* pay-to-learn
-* gamification
-* flipped classroom
-* parent involvement
-* project-based learning
-* blended learning
-
-Technology:
-* EdTech website
-* EdTech app
-* EdTech platform
-* digital assessment
-* mobile learning
-* formative assessment
-
-The tags section should be just a list of tags like this example:
-```
-tags:
-  - science
-  - higher education
-  - flipped classroom
-  - blended learning
-  - EdTech website
-  - online homework
+```yaml
+facets:
+  subject: [physics]
+  education: [higher education]
+  approach: [flipped classroom, blended learning]
+  location: [Kenya]
 ```
 
-Each tag should be one of the list above.  
+Use tags for additional ungrouped topics, if needed. Avoid repeating
+the same value in tags and facets.
 
 ## 2.4 Analyze 12 Criteria
 For each of 12 criteria perform a comprehensive analysis including:
@@ -167,16 +122,19 @@ pdf_link: str(required=False)
 doi: str(required=False)
 journal: str(required=False)
 date_erct_check: date(required=False)
-tags: list(enum('mathematics', 'reading', 'L2 languages', 'pay-to-learn', 'homework', 'science', 
-              'social studies', 'language arts', 'arts', 'pre-K', 'kindergarten', 'K12', 
-              'higher education', 'adult education', 'US', 'UK', 'Africa', 'China', 'Asia', 
-              'EU', 'Canada', 'Latam', 'Australia', 'gamification', 'flipped classroom', 
-              'parent involvement', 'project-based learning', 'blended learning', 
-              'EdTech website', 'EdTech app', 'EdTech platform', 'online homework', 
-              'digital assessment', 'mobile learning', 'formative assessment'), required=False)
+tags: list(regex(r'^\s*\S'), required=False, none=False)
+facets: include('facets', required=False, none=False)
 
 # Criteria substructure
 criteria: include('criteria')
+
+# Groups accept any non-empty value reported by the study.
+---
+facets:
+  subject: list(regex(r'^\s*\S'), required=False, none=False)
+  education: list(regex(r'^\s*\S'), required=False, none=False)
+  approach: list(regex(r'^\s*\S'), required=False, none=False)
+  location: list(regex(r'^\s*\S'), required=False, none=False)
 
 # Definition of criteria structure
 ---
@@ -375,13 +333,10 @@ pdf_link:
 doi: 10.1021/acs.jchemed.9b00767
 journal: Journal of Chemical Education
 date_erct_check: 
-tags:
-  - science
-  - higher education
-  - flipped classroom
-  - blended learning
-  - EdTech website
-  - online homework
+facets:
+  subject: [science]
+  education: [higher education]
+  approach: [flipped classroom, blended learning, EdTech website, online homework]
 criteria:
   c:
     met: false
@@ -655,12 +610,10 @@ pdf_link: ""
 doi: "10.1016/j.chb.2020.106666"
 journal: "Computers in Human Behavior"
 date_erct_check: 
-tags:
-  - K12
-  - EU
-  - EdTech website
-  - online homework
-  - digital assessment
+facets:
+  education: [K12]
+  approach: [EdTech website, online homework, digital assessment]
+  location: [EU]
 criteria:
   c:
     met: true

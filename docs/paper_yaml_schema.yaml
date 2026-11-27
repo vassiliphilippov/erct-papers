@@ -1,28 +1,31 @@
-# Yamale schema for paper front matter (schema.yaml)
-# To validate: yamale -s schema.yaml _papers/your-paper.md
+# Yamale schema for YAML extracted from a paper's front matter.
+# Use tools/validate_paper.rb to validate Markdown files directly.
 
 # Top level structure
 title: str(required=True)
 authors: str(required=True) 
 paper_link: regex(r'^$|^https?://.+', required=True)
 abstract: str(required=False)
-publication_date: date(required=False)
+publication_date: day(required=False)
 erct_level: int(min=0, max=3, required=True)
 rct: bool(required=True)
 pdf_link: str(required=False)
 doi: str(required=False)
 journal: str(required=False)
-date_erct_check: date(required=False)
-tags: list(enum('mathematics', 'reading', 'L2 languages', 'pay-to-learn', 'homework', 'science', 
-              'social studies', 'language arts', 'arts', 'pre-K', 'kindergarten', 'K12', 
-              'higher education', 'adult education', 'US', 'UK', 'Africa', 'China', 'Asia', 
-              'EU', 'Canada', 'Latam', 'Australia', 'gamification', 'flipped classroom', 
-              'parent involvement', 'project-based learning', 'blended learning', 
-              'EdTech website', 'EdTech app', 'EdTech platform', 'online homework', 
-              'digital assessment', 'mobile learning', 'formative assessment'), required=False)
+date_erct_check: day(required=False)
+tags: list(regex(r'^\s*\S'), required=False, none=False)
+facets: include('facets', required=False, none=False)
 
 # Criteria substructure
 criteria: include('criteria')
+
+# Groups accept any non-empty value reported by the study.
+---
+facets:
+  subject: list(regex(r'^\s*\S'), required=False, none=False)
+  education: list(regex(r'^\s*\S'), required=False, none=False)
+  approach: list(regex(r'^\s*\S'), required=False, none=False)
+  location: list(regex(r'^\s*\S'), required=False, none=False)
 
 # Definition of criteria structure
 ---
